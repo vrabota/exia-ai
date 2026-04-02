@@ -1,0 +1,24 @@
+{
+  "name": "@exia/auth",
+  "type": "module",
+  "exports": {
+    ".": {
+      "default": "./src/index.ts"
+    },
+    "./*": {
+      "default": "./src/*.ts"
+    }
+  },
+  "scripts": {},
+  "dependencies": {
+    "@exia/db": "workspace:*",
+    "@exia/env": "workspace:*",
+    "better-auth": "catalog:",
+    "dotenv": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@exia/config": "workspace:*",
+    "typescript": "^5"
+  }
+}

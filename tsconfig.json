@@ -1,0 +1,3 @@
+{
+  "extends": "@exia/config/tsconfig.base.json"
+}
