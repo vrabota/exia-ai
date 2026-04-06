@@ -21,6 +21,7 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
       email: "",
       password: "",
       name: "",
+      businessName: "",
     },
     onSubmit: async ({ value }) => {
       await authClient.signUp.email(
@@ -30,11 +31,13 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
           name: value.name,
         },
         {
-          onSuccess: () => {
-            navigate({
-              to: "/dashboard",
+          onSuccess: async () => {
+            await authClient.organization.create({
+              name: value.businessName,
+              slug: value.businessName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
             });
-            toast.success("Sign up successful");
+            navigate({ to: "/onboarding" });
+            toast.success("Account created");
           },
           onError: (error) => {
             toast.error(error.error.message || error.error.statusText);
@@ -44,6 +47,7 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
     },
     validators: {
       onSubmit: z.object({
+        businessName: z.string().min(2, "Business name must be at least 2 characters"),
         name: z.string().min(2, "Name must be at least 2 characters"),
         email: z.email("Invalid email address"),
         password: z.string().min(8, "Password must be at least 8 characters"),
@@ -67,6 +71,29 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
         }}
         className="space-y-4"
       >
+        <div>
+          <form.Field name="businessName">
+            {(field) => (
+              <div className="space-y-2">
+                <Label htmlFor={field.name}>Business Name</Label>
+                <Input
+                  id={field.name}
+                  name={field.name}
+                  placeholder="Glow Aesthetics"
+                  value={field.state.value}
+                  onBlur={field.handleBlur}
+                  onChange={(e) => field.handleChange(e.target.value)}
+                />
+                {field.state.meta.errors.map((error) => (
+                  <p key={error?.message} className="text-red-500">
+                    {error?.message}
+                  </p>
+                ))}
+              </div>
+            )}
+          </form.Field>
+        </div>
+
         <div>
           <form.Field name="name">
             {(field) => (
