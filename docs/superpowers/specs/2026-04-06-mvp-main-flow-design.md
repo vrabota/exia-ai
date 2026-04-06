@@ -48,77 +48,100 @@ These are **two separate flows** using the same Meta App but different purposes:
 
 ## 2. Database Schema
 
+### Conventions
+
+All tables follow the project's DB design rules:
+- **UUID primary keys** with `defaultRandom()` — no text/serial IDs
+- **Shared timestamps** via `...timestamps` from `packages/db/src/schema/columns.helpers.ts`
+- **snake_case** DB column names, **camelCase** TS property names
+- **Singular snake_case** table names
+- **Indexes** on all foreign keys and frequently filtered columns
+- **`onDelete`** behavior on all foreign keys (cascade where child is meaningless without parent)
+
+> **Note:** Better-Auth's organization plugin generates its own tables (organization, member, invitation). Those tables use text IDs by default. We'll configure Better-Auth to use UUID IDs where possible, but the auth-generated tables may not fully match conventions — that's acceptable. Our custom tables below will follow conventions strictly.
+
 ### New tables (in `packages/db`)
 
-#### `organization_settings`
+Column names below are the **DB column names** (snake_case). Drizzle TS properties use camelCase automatically.
+
+#### `organization_setting`
 | Column | Type | Notes |
 |---|---|---|
-| id | text | PK |
-| org_id | text | FK to Better-Auth organization, unique |
+| id | uuid | PK, `defaultRandom()` |
+| org_id | uuid | FK to organization, unique, `onDelete: cascade`, indexed |
 | industry | text | nullable |
 | team_size | text | nullable |
 | avg_transaction_value | integer | nullable, cents |
 | sla_on_time_minutes | integer | default 5 |
 | sla_too_slow_minutes | integer | default 30 |
-| created_at | timestamp | |
-| updated_at | timestamp | |
+| created_at | timestamp | via `...timestamps` helper |
+| updated_at | timestamp | via `...timestamps` helper |
 
-#### `service_categories`
+#### `service_category`
 | Column | Type | Notes |
 |---|---|---|
-| id | text | PK |
-| org_id | text | FK to organization |
+| id | uuid | PK, `defaultRandom()` |
+| org_id | uuid | FK to organization, `onDelete: cascade`, indexed |
 | name | text | e.g. "Botox" |
 | value | integer | cents |
+| created_at | timestamp | via `...timestamps` helper |
+| updated_at | timestamp | via `...timestamps` helper |
 
-#### `channels`
+#### `channel`
 | Column | Type | Notes |
 |---|---|---|
-| id | text | PK |
-| org_id | text | FK to organization |
+| id | uuid | PK, `defaultRandom()` |
+| org_id | uuid | FK to organization, `onDelete: cascade`, indexed |
 | type | text | `whatsapp` or `instagram` |
 | meta_access_token | text | encrypted |
 | meta_page_id | text | nullable |
 | meta_phone_number_id | text | nullable, WhatsApp only |
 | whatsapp_business_account_id | text | nullable, WhatsApp only |
 | instagram_user_id | text | nullable, Instagram only |
-| status | text | `connected` or `disconnected` |
+| status | text | `connected` or `disconnected`, indexed |
 | connected_at | timestamp | |
+| created_at | timestamp | via `...timestamps` helper |
+| updated_at | timestamp | via `...timestamps` helper |
 
 #### `onboarding_state`
 | Column | Type | Notes |
 |---|---|---|
-| id | text | PK |
-| org_id | text | FK to organization, unique |
+| id | uuid | PK, `defaultRandom()` |
+| org_id | uuid | FK to organization, unique, `onDelete: cascade`, indexed |
 | current_step | integer | 1-5 |
 | completed | boolean | default false |
 | import_status | text | `pending`, `in_progress`, `completed`, `failed` |
 | messages_imported | integer | default 0 |
+| created_at | timestamp | via `...timestamps` helper |
+| updated_at | timestamp | via `...timestamps` helper |
 
-#### `conversations`
+#### `conversation`
 | Column | Type | Notes |
 |---|---|---|
-| id | text | PK |
-| org_id | text | FK to organization |
-| channel_id | text | FK to channels |
+| id | uuid | PK, `defaultRandom()` |
+| org_id | uuid | FK to organization, `onDelete: cascade`, indexed |
+| channel_id | uuid | FK to channel, `onDelete: cascade`, indexed |
 | platform_conversation_id | text | |
 | participant_name | text | nullable |
 | participant_platform_id | text | |
 | last_message_at | timestamp | nullable |
-| status | text | `active`, `cold`, `dead` |
-| created_at | timestamp | |
+| status | text | `active`, `cold`, `dead`, indexed |
+| created_at | timestamp | via `...timestamps` helper |
+| updated_at | timestamp | via `...timestamps` helper |
 
-#### `messages`
+#### `message`
 | Column | Type | Notes |
 |---|---|---|
-| id | text | PK |
-| conversation_id | text | FK to conversations |
+| id | uuid | PK, `defaultRandom()` |
+| conversation_id | uuid | FK to conversation, `onDelete: cascade`, indexed |
 | platform_message_id | text | |
 | sender_type | text | `business` or `lead` |
 | content | text | |
-| timestamp | timestamp | |
+| sent_at | timestamp | message timestamp from platform |
 | media_type | text | nullable |
 | media_url | text | nullable |
+| created_at | timestamp | via `...timestamps` helper |
+| updated_at | timestamp | via `...timestamps` helper |
 
 ---
 
