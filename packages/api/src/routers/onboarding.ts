@@ -2,6 +2,8 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 
 import { onboardingState } from "@exia/db/schema/onboarding";
+
+import { importHistoricalMessages } from "../lib/meta-import";
 import { organizationSetting, serviceCategory } from "@exia/db/schema/organization";
 
 import { protectedProcedure } from "../index";
@@ -138,9 +140,14 @@ export const onboardingRouter = {
       .set({ importStatus: "in_progress" })
       .where(eq(onboardingState.orgId, orgId));
 
-    // Import runs async — see Task 11 (meta-import)
-    // For now, just mark as started. The actual import is triggered
-    // by the startImport handler calling importHistoricalMessages().
+    // Fire and forget — runs async in-process
+    importHistoricalMessages(context.db, orgId).catch(async (err) => {
+      console.error("Import failed:", err);
+      await context.db
+        .update(onboardingState)
+        .set({ importStatus: "failed" })
+        .where(eq(onboardingState.orgId, orgId));
+    });
   }),
 
   getImportProgress: protectedProcedure.handler(async ({ context }) => {
