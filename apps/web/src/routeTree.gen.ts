@@ -15,6 +15,8 @@ import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiRpcSplatRouteImport } from './routes/api/rpc/$'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiMetaCallbackRouteImport } from './routes/api/meta/callback'
+import { Route as ApiMetaWebhookRouteImport } from './routes/api/meta/webhook'
 
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
@@ -46,6 +48,16 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiMetaCallbackRoute = ApiMetaCallbackRouteImport.update({
+  id: '/api/meta/callback',
+  path: '/api/meta/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMetaWebhookRoute = ApiMetaWebhookRouteImport.update({
+  id: '/api/meta/webhook',
+  path: '/api/meta/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -53,6 +65,8 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/meta/callback': typeof ApiMetaCallbackRoute
+  '/api/meta/webhook': typeof ApiMetaWebhookRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
 }
 export interface FileRoutesByTo {
@@ -61,6 +75,8 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/meta/callback': typeof ApiMetaCallbackRoute
+  '/api/meta/webhook': typeof ApiMetaWebhookRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
 }
 export interface FileRoutesById {
@@ -70,14 +86,16 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/meta/callback': typeof ApiMetaCallbackRoute
+  '/api/meta/webhook': typeof ApiMetaWebhookRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/dashboard' | '/login' | '/onboarding' | '/api/auth/$' | '/api/rpc/$'
+  fullPaths: '/' | '/dashboard' | '/login' | '/onboarding' | '/api/auth/$' | '/api/meta/callback' | '/api/meta/webhook' | '/api/rpc/$'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/dashboard' | '/login' | '/onboarding' | '/api/auth/$' | '/api/rpc/$'
-  id: '__root__' | '/' | '/dashboard' | '/login' | '/onboarding' | '/api/auth/$' | '/api/rpc/$'
+  to: '/' | '/dashboard' | '/login' | '/onboarding' | '/api/auth/$' | '/api/meta/callback' | '/api/meta/webhook' | '/api/rpc/$'
+  id: '__root__' | '/' | '/dashboard' | '/login' | '/onboarding' | '/api/auth/$' | '/api/meta/callback' | '/api/meta/webhook' | '/api/rpc/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -86,6 +104,8 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   OnboardingRoute: typeof OnboardingRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiMetaCallbackRoute: typeof ApiMetaCallbackRoute
+  ApiMetaWebhookRoute: typeof ApiMetaWebhookRoute
   ApiRpcSplatRoute: typeof ApiRpcSplatRoute
 }
 
@@ -133,6 +153,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/meta/callback': {
+      id: '/api/meta/callback'
+      path: '/api/meta/callback'
+      fullPath: '/api/meta/callback'
+      preLoaderRoute: typeof ApiMetaCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/meta/webhook': {
+      id: '/api/meta/webhook'
+      path: '/api/meta/webhook'
+      fullPath: '/api/meta/webhook'
+      preLoaderRoute: typeof ApiMetaWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -142,6 +176,8 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   OnboardingRoute: OnboardingRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiMetaCallbackRoute: ApiMetaCallbackRoute,
+  ApiMetaWebhookRoute: ApiMetaWebhookRoute,
   ApiRpcSplatRoute: ApiRpcSplatRoute,
 }
 export const routeTree = rootRouteImport
