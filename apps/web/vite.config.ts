@@ -8,6 +8,7 @@ import tsconfigPaths from "vite-tsconfig-paths";
 export default defineConfig({
   plugins: [tsconfigPaths(), tailwindcss(), tanstackStart(), viteReact(), alchemy()],
   server: {
+    allowedHosts: true,
     port: 3001,
   },
 });

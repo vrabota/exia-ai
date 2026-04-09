@@ -16,7 +16,9 @@
     "db:generate": "turbo -F @exia/db db:generate",
     "db:migrate": "turbo -F @exia/db db:migrate",
     "deploy": "turbo -F @exia/infra deploy",
+    "deploy:dev": "turbo -F @exia/infra deploy:dev",
     "destroy": "turbo -F @exia/infra destroy",
+    "destroy:dev": "turbo -F @exia/infra destroy:dev",
     "check": "oxlint && oxfmt --write"
   },
   "dependencies": {

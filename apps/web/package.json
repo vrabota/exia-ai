@@ -10,8 +10,10 @@
   "dependencies": {
     "@exia/api": "workspace:*",
     "@exia/auth": "workspace:*",
+    "@exia/db": "workspace:*",
     "@exia/env": "workspace:*",
     "@exia/ui": "workspace:*",
+    "drizzle-orm": "catalog:",
     "@orpc/client": "catalog:",
     "@orpc/openapi": "catalog:",
     "@orpc/server": "catalog:",
@@ -26,6 +28,7 @@
     "@tanstack/router-plugin": "^1.141.1",
     "better-auth": "catalog:",
     "dotenv": "catalog:",
+    "framer-motion": "^12.38.0",
     "lucide-react": "catalog:",
     "next-themes": "catalog:",
     "react": "catalog:",

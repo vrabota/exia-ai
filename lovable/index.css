@@ -1,0 +1,169 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+@layer base {
+  :root {
+    --background: 120 33% 99%;
+    --foreground: 150 6% 24%;
+
+    --card: 120 24% 93%;
+    --card-foreground: 150 6% 24%;
+
+    --popover: 120 24% 93%;
+    --popover-foreground: 150 6% 24%;
+
+    --primary: 150 6% 24%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 143 15% 39%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 120 12% 90%;
+    --muted-foreground: 146 7% 56%;
+
+    --accent: 143 15% 39%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 55% 65%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 125 8% 75%;
+    --input: 125 8% 75%;
+    --ring: 143 15% 39%;
+
+    --radius: 0.75rem;
+
+    /* Custom tokens */
+    --success: 152 35% 52%;
+    --warning: 38 55% 58%;
+    --danger: 0 50% 62%;
+    --instagram: 330 81% 55%;
+    --whatsapp: 142 69% 40%;
+
+    --sidebar-background: 150 6% 24%;
+    --sidebar-foreground: 0 0% 100%;
+    --sidebar-primary: 143 15% 39%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 143 15% 39%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 150 6% 30%;
+    --sidebar-ring: 143 15% 39%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+}
+
+@layer utilities {
+  .glass-card {
+    @apply rounded-xl border border-border bg-card shadow-sm;
+  }
+
+  .glass-card-hover {
+    @apply glass-card transition-all duration-200 hover:shadow-md;
+  }
+
+  .gradient-brand {
+    background: linear-gradient(135deg, hsl(150, 6%, 24%), hsl(143, 15%, 39%));
+  }
+
+  .gradient-danger {
+    background: linear-gradient(135deg, hsl(0, 84%, 55%), hsl(25, 95%, 53%));
+  }
+
+  .gradient-text {
+    @apply bg-clip-text text-transparent;
+    background: linear-gradient(135deg, hsl(150, 6%, 24%), hsl(143, 15%, 39%));
+  }
+
+  .text-success {
+    color: hsl(var(--success));
+  }
+
+  .text-warning {
+    color: hsl(var(--warning));
+  }
+
+  .text-danger {
+    color: hsl(var(--danger));
+  }
+
+  .text-instagram {
+    color: hsl(var(--instagram));
+  }
+
+  .text-whatsapp {
+    color: hsl(var(--whatsapp));
+  }
+
+  .bg-success {
+    background-color: hsl(var(--success));
+  }
+
+  .bg-warning {
+    background-color: hsl(var(--warning));
+  }
+
+  .bg-danger {
+    background-color: hsl(var(--danger));
+  }
+
+  .metric-value {
+    @apply text-3xl font-bold tracking-tight;
+  }
+
+  .metric-label {
+    @apply text-xs font-medium uppercase tracking-wider text-muted-foreground;
+  }
+
+  .badge-critical {
+    @apply rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset;
+    background: hsl(0 84% 55% / 0.1);
+    color: hsl(0, 84%, 45%);
+    --tw-ring-color: hsl(0 84% 55% / 0.2);
+  }
+
+  .badge-high {
+    @apply rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset;
+    background: hsl(38 92% 50% / 0.1);
+    color: hsl(38, 92%, 40%);
+    --tw-ring-color: hsl(38 92% 50% / 0.2);
+  }
+
+  .badge-medium {
+    @apply rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset;
+    background: hsl(217 91% 60% / 0.1);
+    color: hsl(217, 91%, 45%);
+    --tw-ring-color: hsl(217 91% 60% / 0.2);
+  }
+
+  .badge-low {
+    @apply rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset;
+    background: hsl(146 7% 56% / 0.1);
+    color: hsl(146, 7%, 45%);
+    --tw-ring-color: hsl(146 7% 56% / 0.2);
+  }
+
+  .badge-instagram {
+    @apply rounded-full px-2 py-0.5 text-xs font-semibold;
+    background: hsl(330 81% 55% / 0.1);
+    color: hsl(330, 81%, 45%);
+  }
+
+  .badge-whatsapp {
+    @apply rounded-full px-2 py-0.5 text-xs font-semibold;
+    background: hsl(142 69% 40% / 0.1);
+    color: hsl(142, 69%, 35%);
+  }
+}

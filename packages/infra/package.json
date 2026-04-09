@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "alchemy dev",
     "deploy": "alchemy deploy",
-    "destroy": "alchemy destroy"
+    "destroy": "alchemy destroy",
+    "deploy:dev": "alchemy deploy --stage dev --profile exia",
+    "destroy:dev": "alchemy destroy --stage dev --profile exia"
   },
   "dependencies": {
     "dotenv": "catalog:",
