@@ -1,10 +1,11 @@
 import { Button } from "@exia/ui/components/button";
 import { Input } from "@exia/ui/components/input";
 import { Label } from "@exia/ui/components/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@exia/ui/components/select";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { client } from "@/utils/orpc";
+import { client, orpc } from "@/utils/orpc";
 
 const INDUSTRIES = [
   "Medical Aesthetics & Clinics",
@@ -31,7 +32,7 @@ export default function StepBusinessDetails() {
     mutationFn: () =>
       client.onboarding.updateBusinessDetails({ businessName, industry, teamSize }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["onboarding"] });
+      queryClient.invalidateQueries(orpc.onboarding.getState.queryOptions());
     },
   });
 
@@ -40,13 +41,14 @@ export default function StepBusinessDetails() {
   return (
     <div className="space-y-6">
       <div className="text-center">
-        <h2 className="text-2xl font-bold">Tell Us About Your Business</h2>
+        <h2 className="text-2xl font-bold text-foreground">Tell Us About Your Business</h2>
       </div>
 
       <div className="space-y-4">
         <div className="space-y-2">
-          <Label>Business Name *</Label>
+          <Label htmlFor="businessName">Business Name *</Label>
           <Input
+            id="businessName"
             placeholder="Your business name"
             value={businessName}
             onChange={(e) => setBusinessName(e.target.value)}
@@ -55,34 +57,30 @@ export default function StepBusinessDetails() {
 
         <div className="space-y-2">
           <Label>Industry *</Label>
-          <select
-            className="w-full rounded-md border px-3 py-2"
-            value={industry}
-            onChange={(e) => setIndustry(e.target.value)}
-          >
-            <option value="">Select your industry</option>
-            {INDUSTRIES.map((ind) => (
-              <option key={ind} value={ind}>
-                {ind}
-              </option>
-            ))}
-          </select>
+          <Select value={industry} onValueChange={setIndustry}>
+            <SelectTrigger>
+              <SelectValue placeholder="Select your industry" />
+            </SelectTrigger>
+            <SelectContent>
+              {INDUSTRIES.map((ind) => (
+                <SelectItem key={ind} value={ind}>{ind}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
         <div className="space-y-2">
           <Label>Team members handling messages *</Label>
-          <select
-            className="w-full rounded-md border px-3 py-2"
-            value={teamSize}
-            onChange={(e) => setTeamSize(e.target.value)}
-          >
-            <option value="">Select team size</option>
-            {TEAM_SIZES.map((size) => (
-              <option key={size} value={size}>
-                {size}
-              </option>
-            ))}
-          </select>
+          <Select value={teamSize} onValueChange={setTeamSize}>
+            <SelectTrigger>
+              <SelectValue placeholder="Select team size" />
+            </SelectTrigger>
+            <SelectContent>
+              {TEAM_SIZES.map((size) => (
+                <SelectItem key={size} value={size}>{size}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       </div>
 

@@ -54,27 +54,52 @@ export const Route = createFileRoute("/api/meta/callback")({
         const db = createDb();
 
         if (state.channelType === "whatsapp") {
-          const businessRes = await fetch(`${GRAPH_API}/me/businesses?access_token=${accessToken}`);
-          const businessData = (await businessRes.json()) as { data?: Array<{ id: string }> };
-          const businessId = businessData.data?.[0]?.id;
+          // Discover the WABA id via debug_token → granular_scopes. This works with
+          // just the whatsapp_business_management scope (no business_management), which
+          // is what the OAuth flow requests. /me/businesses would return empty without
+          // business_management granted.
+          const appAccessToken = `${env.META_APP_ID}|${env.META_APP_SECRET}`;
+          const debugRes = await fetch(
+            `${GRAPH_API}/debug_token?input_token=${accessToken}&access_token=${appAccessToken}`,
+          );
+          const debugData = (await debugRes.json()) as {
+            data?: {
+              granular_scopes?: Array<{ scope: string; target_ids?: string[] }>;
+            };
+          };
+          const wabaScope = debugData.data?.granular_scopes?.find(
+            (s) => s.scope === "whatsapp_business_management",
+          );
+          const wabaId = wabaScope?.target_ids?.[0] ?? null;
 
-          let wabaId: string | null = null;
           let phoneNumberId: string | null = null;
 
-          if (businessId) {
-            const wabaListRes = await fetch(
-              `${GRAPH_API}/${businessId}/owned_whatsapp_business_accounts?access_token=${accessToken}`,
+          if (wabaId) {
+            const phoneRes = await fetch(
+              `${GRAPH_API}/${wabaId}/phone_numbers?access_token=${accessToken}`,
             );
-            const wabaListData = (await wabaListRes.json()) as { data?: Array<{ id: string }> };
-            wabaId = wabaListData.data?.[0]?.id ?? null;
+            const phoneData = (await phoneRes.json()) as { data?: Array<{ id: string }> };
+            phoneNumberId = phoneData.data?.[0]?.id ?? null;
 
-            if (wabaId) {
-              const phoneRes = await fetch(
-                `${GRAPH_API}/${wabaId}/phone_numbers?access_token=${accessToken}`,
-              );
-              const phoneData = (await phoneRes.json()) as { data?: Array<{ id: string }> };
-              phoneNumberId = phoneData.data?.[0]?.id ?? null;
+            // Subscribe our app to this WABA so Meta delivers webhook events for it.
+            // Without this POST, the webhook URL configured in the Meta dashboard will
+            // never receive messages for this business.
+            const subRes = await fetch(`${GRAPH_API}/${wabaId}/subscribed_apps`, {
+              method: "POST",
+              headers: { Authorization: `Bearer ${accessToken}` },
+            });
+            if (!subRes.ok) {
+              const errBody = await subRes.text();
+              console.error("[meta callback] subscribed_apps failed", {
+                wabaId,
+                status: subRes.status,
+                body: errBody,
+              });
             }
+          } else {
+            console.error("[meta callback] no WABA found in granular_scopes", {
+              granularScopes: debugData.data?.granular_scopes,
+            });
           }
 
           await db.insert(channel).values({

@@ -9,15 +9,20 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as DashboardRouteImport } from './routes/dashboard'
-import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiRpcSplatRouteImport } from './routes/api/rpc/$'
-import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
-import { Route as ApiMetaCallbackRouteImport } from './routes/api/meta/callback'
 import { Route as ApiMetaWebhookRouteImport } from './routes/api/meta/webhook'
+import { Route as ApiMetaCallbackRouteImport } from './routes/api/meta/callback'
+import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
+const OnboardingRoute = OnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
@@ -26,11 +31,6 @@ const LoginRoute = LoginRouteImport.update({
 const DashboardRoute = DashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OnboardingRoute = OnboardingRouteImport.update({
-  id: '/onboarding',
-  path: '/onboarding',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -43,9 +43,9 @@ const ApiRpcSplatRoute = ApiRpcSplatRouteImport.update({
   path: '/api/rpc/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
-  id: '/api/auth/$',
-  path: '/api/auth/$',
+const ApiMetaWebhookRoute = ApiMetaWebhookRouteImport.update({
+  id: '/api/meta/webhook',
+  path: '/api/meta/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiMetaCallbackRoute = ApiMetaCallbackRouteImport.update({
@@ -53,9 +53,9 @@ const ApiMetaCallbackRoute = ApiMetaCallbackRouteImport.update({
   path: '/api/meta/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiMetaWebhookRoute = ApiMetaWebhookRouteImport.update({
-  id: '/api/meta/webhook',
-  path: '/api/meta/webhook',
+const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
+  id: '/api/auth/$',
+  path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -92,10 +92,35 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/dashboard' | '/login' | '/onboarding' | '/api/auth/$' | '/api/meta/callback' | '/api/meta/webhook' | '/api/rpc/$'
+  fullPaths:
+    | '/'
+    | '/dashboard'
+    | '/login'
+    | '/onboarding'
+    | '/api/auth/$'
+    | '/api/meta/callback'
+    | '/api/meta/webhook'
+    | '/api/rpc/$'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/dashboard' | '/login' | '/onboarding' | '/api/auth/$' | '/api/meta/callback' | '/api/meta/webhook' | '/api/rpc/$'
-  id: '__root__' | '/' | '/dashboard' | '/login' | '/onboarding' | '/api/auth/$' | '/api/meta/callback' | '/api/meta/webhook' | '/api/rpc/$'
+  to:
+    | '/'
+    | '/dashboard'
+    | '/login'
+    | '/onboarding'
+    | '/api/auth/$'
+    | '/api/meta/callback'
+    | '/api/meta/webhook'
+    | '/api/rpc/$'
+  id:
+    | '__root__'
+    | '/'
+    | '/dashboard'
+    | '/login'
+    | '/onboarding'
+    | '/api/auth/$'
+    | '/api/meta/callback'
+    | '/api/meta/webhook'
+    | '/api/rpc/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -111,6 +136,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/onboarding': {
+      id: '/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof OnboardingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
@@ -123,13 +155,6 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof DashboardRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/onboarding': {
-      id: '/onboarding'
-      path: '/onboarding'
-      fullPath: '/onboarding'
-      preLoaderRoute: typeof OnboardingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -146,11 +171,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiRpcSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/auth/$': {
-      id: '/api/auth/$'
-      path: '/api/auth/$'
-      fullPath: '/api/auth/$'
-      preLoaderRoute: typeof ApiAuthSplatRouteImport
+    '/api/meta/webhook': {
+      id: '/api/meta/webhook'
+      path: '/api/meta/webhook'
+      fullPath: '/api/meta/webhook'
+      preLoaderRoute: typeof ApiMetaWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/meta/callback': {
@@ -160,11 +185,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiMetaCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/meta/webhook': {
-      id: '/api/meta/webhook'
-      path: '/api/meta/webhook'
-      fullPath: '/api/meta/webhook'
-      preLoaderRoute: typeof ApiMetaWebhookRouteImport
+    '/api/auth/$': {
+      id: '/api/auth/$'
+      path: '/api/auth/$'
+      fullPath: '/api/auth/$'
+      preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
   }

@@ -2,6 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 
 import { channel } from "@exia/db/schema/channel";
+import { onboardingState } from "@exia/db/schema/onboarding";
 import { env } from "@exia/env/server";
 
 import { protectedProcedure } from "../index";
@@ -55,6 +56,42 @@ export const channelsRouter = {
 
       return { url: `${META_GRAPH_URL}?${params.toString()}` };
     }),
+
+  connectTestWhatsApp: protectedProcedure.handler(async ({ context }) => {
+    const orgId = context.session.session.activeOrganizationId;
+    if (!orgId) throw new Error("No active organization");
+
+    const existing = await context.db
+      .select()
+      .from(channel)
+      .where(and(eq(channel.orgId, orgId), eq(channel.type, "whatsapp")))
+      .limit(1);
+    if (existing[0]) return { channelId: existing[0].id };
+
+    const inserted = await context.db
+      .insert(channel)
+      .values({
+        orgId,
+        type: "whatsapp",
+        metaAccessToken: env.META_SYSTEM_USER_TOKEN,
+        whatsappBusinessAccountId: env.META_TEST_WABA_ID,
+        metaPhoneNumberId: env.META_TEST_PHONE_NUMBER_ID,
+        status: "connected",
+      })
+      .returning();
+    const row = inserted[0];
+    if (!row) throw new Error("Failed to insert channel");
+
+    await context.db
+      .insert(onboardingState)
+      .values({ orgId, currentStep: 2 })
+      .onConflictDoUpdate({
+        target: onboardingState.orgId,
+        set: { currentStep: 2 },
+      });
+
+    return { channelId: row.id };
+  }),
 
   disconnect: protectedProcedure
     .input(z.object({ channelId: z.string().uuid() }))

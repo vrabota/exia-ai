@@ -1,12 +1,25 @@
 import { Button } from "@exia/ui/components/button";
 import { Label } from "@exia/ui/components/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@exia/ui/components/select";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { client } from "@/utils/orpc";
+import { client, orpc } from "@/utils/orpc";
 
-const ON_TIME_OPTIONS = [1, 2, 5, 10, 15];
-const TOO_SLOW_OPTIONS = [15, 30, 60, 120];
+const ON_TIME_OPTIONS = [
+  { label: "2 minutes", value: "2" },
+  { label: "5 minutes", value: "5" },
+  { label: "10 minutes", value: "10" },
+  { label: "15 minutes", value: "15" },
+  { label: "30 minutes", value: "30" },
+];
+
+const TOO_SLOW_OPTIONS = [
+  { label: "30 minutes", value: "30" },
+  { label: "1 hour", value: "60" },
+  { label: "2 hours", value: "120" },
+  { label: "4 hours", value: "240" },
+];
 
 export default function StepResponseTime() {
   const queryClient = useQueryClient();
@@ -20,14 +33,19 @@ export default function StepResponseTime() {
         slaTooSlowMinutes: tooSlow,
       }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["onboarding"] });
+      queryClient.invalidateQueries(orpc.onboarding.getState.queryOptions());
     },
   });
+
+  const total = tooSlow + 20;
+  const greenPct = Math.min((onTime / total) * 100, 40);
+  const amberPct = Math.min(((tooSlow - onTime) / total) * 100, 40);
+  const redPct = 100 - greenPct - amberPct;
 
   return (
     <div className="space-y-6">
       <div className="text-center">
-        <h2 className="text-2xl font-bold">Set Your Response Time Expectations</h2>
+        <h2 className="text-2xl font-bold text-foreground">Set Your Response Time Expectations</h2>
         <p className="text-muted-foreground mt-2">
           We'll flag conversations where your team is too slow to respond.
         </p>
@@ -36,54 +54,59 @@ export default function StepResponseTime() {
       <div className="space-y-4">
         <div className="space-y-2">
           <Label>On time — Under</Label>
-          <select
-            className="w-full rounded-md border px-3 py-2"
-            value={onTime}
-            onChange={(e) => setOnTime(Number(e.target.value))}
-          >
-            {ON_TIME_OPTIONS.map((min) => (
-              <option key={min} value={min}>
-                {min} minutes
-              </option>
-            ))}
-          </select>
+          <Select value={String(onTime)} onValueChange={(v) => setOnTime(Number(v))}>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {ON_TIME_OPTIONS.map((o) => (
+                <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
         <div className="space-y-2">
           <Label>Slow — {onTime} to {tooSlow} minutes</Label>
-          <p className="text-xs text-muted-foreground">
-            Auto-calculated between On Time and Too Slow thresholds
-          </p>
+          <div className="text-xs text-muted-foreground">Auto-calculated between On Time and Too Slow thresholds</div>
         </div>
 
         <div className="space-y-2">
           <Label>Too slow — Over</Label>
-          <select
-            className="w-full rounded-md border px-3 py-2"
-            value={tooSlow}
-            onChange={(e) => setTooSlow(Number(e.target.value))}
-          >
-            {TOO_SLOW_OPTIONS.filter((min) => min > onTime).map((min) => (
-              <option key={min} value={min}>
-                {min} minutes
-              </option>
-            ))}
-          </select>
+          <Select value={String(tooSlow)} onValueChange={(v) => setTooSlow(Number(v))}>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {TOO_SLOW_OPTIONS.filter((o) => Number(o.value) > onTime).map((o) => (
+                <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
+      </div>
 
-        {/* Visual zone bar */}
-        <div className="space-y-1">
-          <p className="text-sm font-medium">Response Time Zones</p>
-          <div className="flex h-6 rounded overflow-hidden text-xs text-white">
-            <div className="bg-green-500 flex items-center justify-center" style={{ flex: onTime }}>
-              On time
-            </div>
-            <div className="bg-yellow-500 flex items-center justify-center" style={{ flex: tooSlow - onTime }}>
-              Slow
-            </div>
-            <div className="bg-red-500 flex items-center justify-center" style={{ flex: tooSlow }}>
-              Too slow
-            </div>
+      {/* Visual SLA bar */}
+      <div className="space-y-2">
+        <Label className="text-xs">Response Time Zones</Label>
+        <div className="flex h-6 rounded-lg overflow-hidden border border-border">
+          <div
+            className="flex items-center justify-center text-[10px] font-semibold text-white transition-all"
+            style={{ width: `${greenPct}%`, backgroundColor: "hsl(152, 35%, 52%)" }}
+          >
+            On time
+          </div>
+          <div
+            className="flex items-center justify-center text-[10px] font-semibold text-white transition-all"
+            style={{ width: `${amberPct}%`, backgroundColor: "hsl(38, 55%, 58%)" }}
+          >
+            Slow
+          </div>
+          <div
+            className="flex items-center justify-center text-[10px] font-semibold text-white transition-all"
+            style={{ width: `${redPct}%`, backgroundColor: "hsl(0, 50%, 62%)" }}
+          >
+            Too slow
           </div>
         </div>
       </div>

@@ -17,12 +17,43 @@ async function handleVerification({ request }: { request: Request }) {
   return new Response("Forbidden", { status: 403 });
 }
 
+async function verifySignature(rawBody: string, signatureHeader: string | null) {
+  if (!signatureHeader?.startsWith("sha256=")) return false;
+  const expected = signatureHeader.slice("sha256=".length);
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(env.META_APP_SECRET),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const sigBuf = await crypto.subtle.sign(
+    "HMAC",
+    key,
+    new TextEncoder().encode(rawBody),
+  );
+  const actual = [...new Uint8Array(sigBuf)]
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+  if (actual.length !== expected.length) return false;
+  let diff = 0;
+  for (let i = 0; i < actual.length; i++) {
+    diff |= actual.charCodeAt(i) ^ expected.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
 async function handleEvent({ request }: { request: Request }) {
   const body = await request.text();
-  // TODO: verify signature with META_APP_SECRET for production
+  const signature = request.headers.get("x-hub-signature-256");
+  if (!(await verifySignature(body, signature))) {
+    console.error("[meta webhook] invalid signature");
+    return new Response("Invalid signature", { status: 401 });
+  }
   const payload = JSON.parse(body) as Record<string, unknown>;
   const db = createDb();
   const object = payload.object as string;
+  console.log("[meta webhook]", { object });
 
   if (object === "whatsapp_business_account") {
     await processWhatsAppEvent(db, payload);

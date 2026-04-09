@@ -1,1 +1,64 @@
 @import "@exia/ui/globals.css";
+
+/* Landing page light theme — overrides globals.css dark defaults */
+:root {
+  --background: hsl(120, 33%, 99%);
+  --foreground: hsl(150, 6%, 24%);
+  --card: hsl(120, 24%, 93%);
+  --card-foreground: hsl(150, 6%, 24%);
+  --popover: hsl(120, 24%, 93%);
+  --popover-foreground: hsl(150, 6%, 24%);
+  --primary: hsl(150, 6%, 24%);
+  --primary-foreground: hsl(0, 0%, 100%);
+  --secondary: hsl(143, 15%, 39%);
+  --secondary-foreground: hsl(0, 0%, 100%);
+  --muted: hsl(120, 12%, 90%);
+  --muted-foreground: hsl(146, 7%, 56%);
+  --accent: hsl(143, 15%, 39%);
+  --accent-foreground: hsl(0, 0%, 100%);
+  --destructive: hsl(0, 55%, 65%);
+  --border: hsl(125, 8%, 75%);
+  --input: hsl(125, 8%, 75%);
+  --ring: hsl(143, 15%, 39%);
+  --radius: 0.75rem;
+
+  --success: hsl(152, 35%, 52%);
+  --warning: hsl(38, 55%, 58%);
+  --danger: hsl(0, 50%, 62%);
+}
+
+@layer utilities {
+  .glass-card {
+    @apply rounded-xl border border-border bg-card shadow-sm;
+  }
+
+  .glass-card-hover {
+    @apply rounded-xl border border-border bg-card shadow-sm transition-all duration-200 hover:shadow-md;
+  }
+
+  .gradient-brand {
+    background: linear-gradient(135deg, hsl(150, 6%, 24%), hsl(143, 15%, 39%));
+  }
+
+  .gradient-danger {
+    background: linear-gradient(135deg, hsl(0, 84%, 55%), hsl(25, 95%, 53%));
+  }
+
+  .gradient-text {
+    @apply bg-clip-text text-transparent;
+    background: linear-gradient(135deg, hsl(150, 6%, 24%), hsl(143, 15%, 39%));
+  }
+
+  .shadow-card {
+    box-shadow: 0 2px 8px hsl(150 6% 24% / 0.12);
+  }
+
+  .text-success { color: hsl(152, 35%, 52%); }
+  .text-warning { color: hsl(38, 55%, 58%); }
+  .text-danger  { color: hsl(0, 50%, 62%); }
+
+  .bg-whatsapp-soft { background-color: hsl(142 69% 40% / 0.12); }
+  .bg-instagram-soft { background-color: hsl(330 81% 55% / 0.12); }
+  .text-whatsapp { color: hsl(142, 69%, 40%); }
+  .text-instagram { color: hsl(330, 81%, 55%); }
+}
